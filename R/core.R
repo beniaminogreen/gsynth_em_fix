@@ -812,6 +812,8 @@ synth.em<-function(Y, # Outcome variable, (T*N) matrix
     ##-------------------------------##
     ## Parsing data
     ##-------------------------------##  
+  ##
+    # print("A")
     
     ## unit id and time
     TT <-dim(Y)[1]
@@ -874,6 +876,7 @@ synth.em<-function(Y, # Outcome variable, (T*N) matrix
     Y.tr <- as.matrix(Y[,tr])
     Y.co <- Y[,!tr]
     
+    # print("B")
     
     ##-------------------------------##
     ## Main Algorithm
@@ -906,7 +909,8 @@ synth.em<-function(Y, # Outcome variable, (T*N) matrix
       }
     }
 
-    initialOut <- try(initialFit(data.ini, force, which(c(II) == 1)), silent = TRUE)
+    # print("C")
+    initialOut <- try(initialFit(data.ini, force, which(c(II) == 1)), silent = FALSE)
     if('try-error' %in% class(initialOut)) {
         return(list(att = rep(NA, TT), att.avg = NA, beta = matrix(NA, p, 1), eff = matrix(NA, TT, Ntr)))
         ## stop("Error occurs. Please set a smaller value of factor number.")
@@ -953,6 +957,34 @@ synth.em<-function(Y, # Outcome variable, (T*N) matrix
             ## }
         #} else {
             ## if (force!=0) {
+  ##
+    # print("D")
+
+    if (is.null(X)) {
+      X <- array(, dim = c(nrow(Y), ncol(Y), 0))
+    }
+
+    # print("YY")
+    # print(YY[1:5,1:5])
+    # print("Y0")
+    # print(Y0[1:5,1:5])
+    # print("X")
+    # print(X)
+    # print("DIM X")
+    # print(dim(X))
+    # print("DIM YY")
+    # print(dim(YY))
+    # print("II")
+    # print(II[1:5,1:5])
+    # print("beta0")
+    # print(beta0)
+    # print("r")
+    # print(r)
+    # print("force")
+    # print(force)
+    # print("tol")
+    # print(tol)
+
     est <- inter_fe_ub(YY, Y0, X, II, beta0, r, force=force, tol)
             ## } else {
             ##     est<-inter_fe_ub(Y.e, abind(I,X,along=3), I, r, force=0, beta0 = beta0)
@@ -960,6 +992,7 @@ synth.em<-function(Y, # Outcome variable, (T*N) matrix
         #}
         ## Y.ct <- as.matrix(Y.e[,id.tr] - est$residuals[,id.tr]) # T * Ntr
     Y.ct <- as.matrix(est$fit[,id.tr])
+    # print("E")
 
     eff <- as.matrix(Y.tr - Y.ct)  # T * Ntr
     eff[which(I.tr==0)] <- 0
@@ -1086,6 +1119,8 @@ synth.em<-function(Y, # Outcome variable, (T*N) matrix
         att.avg <- sum(eff * post * W.tr)/sum(post * W.tr)
     }
 
+    # print("F")
+
     ## fixed effects
     mu<-est$mu
     
@@ -1193,6 +1228,8 @@ synth.em<-function(Y, # Outcome variable, (T*N) matrix
             Y.ct.cnt <- Y.ct.cnt*norm.para[1]
         }
     }
+
+    # print("G")
 
     T0<-apply(as.matrix(D[,which(tr==1)]==0),2,sum) 
 
@@ -2566,6 +2603,8 @@ synth.boot<-function(Y,
                     }
                 }
             }            
+
+            # print(dim(error.tr))
             
             if (0%in%I) {
                 ## calculate vcov of ep_tr
@@ -2646,6 +2685,27 @@ synth.boot<-function(Y,
                 if (!is.null(W)) {
                     W.boot <- W[,id.boot]
                 }
+
+                # print("Y.boot")
+                # print(head(Y.boot))
+                # print("X.boot")
+                # print(head(X.boot))
+                # print("D.boot")
+                # print(head(D.boot))
+                # print("W.boot")
+                # print(head(W.boot))
+                # print("force")
+                # print(force)
+                # print("r")
+                # print(out$r.cv)
+                # print("tol")
+                # print(tol)
+                # print("AR1")
+                # print(AR1)
+                # print("beta0")
+                # print(beta.it)
+                # print("norm.para")
+                # print(norm.para)
                 
                 ## re-estimate the model 
                 boot <- try(synth.core(Y.boot, X.boot, D.boot, I = I.boot, 
@@ -2685,45 +2745,213 @@ synth.boot<-function(Y,
                 }
             }         
         } else { # the case of EM
-            ## y fixed
             if (is.null(norm.para)) {
+                
                 error.co <- out$res.co ## contains NA unbalanced data 
                 Y.fixed <- Y
-                Y.fixed[,id.tr] <- as.matrix(out$Y.ct)
-                Y.fixed[,id.co] <- Y.fixed[,id.co]-error.co
+                Y.fixed[, id.tr] <- as.matrix(out$Y.ct)
+                Y.fixed[, id.co] <- Y.fixed[, id.co] - error.co
+            
             } else {
+                
                 error.co <- out$res.co/norm.para[1]
                 Y.fixed <- Y
-                Y.fixed[,id.tr] <- as.matrix(out$Y.ct/norm.para[1])
-                Y.fixed[,id.co] <- Y.fixed[,id.co]-error.co
-            }
-        
-            Y.fixed[which(I==0)] <- 0
-
-            if (0%in%I) {
-                vcov_co <- res.vcov(res = error.co, cov.ar = cov.ar)
-                vcov_co[is.na(vcov_co)|is.nan(vcov_co)] <- 0
+                Y.fixed[, id.tr] <- as.matrix(out$Y.ct/norm.para[1])
+                Y.fixed[, id.co] <- Y.fixed[, id.co] - error.co
             }
             
-            one.boot <- function() {
+            Y.fixed[which(I == 0)] <- 0
 
-                ## sample errors
-                error.id <- sample(1:Nco, N, replace = TRUE)
-                
-                ## produce the new outcome data
-                if (0%in%I) {
-                    error.boot <- 
-                        t(rmvnorm(n=N,rep(0,TT),vcov_co,method="svd"))
-                    Y.boot <- Y.fixed + error.boot   
-                } else {
-                    Y.boot<-Y.fixed + error.co[,error.id]
+            draw.error <- function() {
+                ## draw 1 prediction error at a time      
+                repeat {
+                    fake.tr <- sample(id.co, 1, replace = FALSE)
+                    if (fake.tr %in% valid.co) {
+                        break
+                    }
                 }
-                                
-                ## re-estimate the model
-                boot <- try(synth.em(Y.boot, X, D, I=I, W=W, force=force, r=out$r.cv,
-                               tol=tol, AR1 = AR1, beta0 = beta.it, norm.para = norm.para, boot = 1), silent = TRUE)
+            
+                id.co.rest <- id.co[which(!id.co %in% fake.tr)]
+                ## resample control, to smooth CV prediction error
+                repeat {
+                    id.co.pseudo <- sample(id.co.rest, Nco, replace = TRUE)
+                    if (sum(apply(as.matrix(I[, id.co.pseudo]), 1, sum) >= 1) == TT) {
+                        break
+                    }
+                }
+                      
+                id.pseudo <- c(rep(fake.tr, Ntr), id.co.pseudo)  ## Ntr + ...
+                I.id.pseudo <- I[, id.pseudo] 
+                
+                ## obtain the prediction eror
+                D.pseudo<-D[, c(id.tr, id.co.pseudo)]  ## fake.tr + control left
+                Y.pseudo<-Y[, id.pseudo]
+                ## X.pseudo<-X[,id.pseudo,,drop = FALSE]
+                X.pseudo <- NULL
+                if (p > 0) {
+                    X.pseudo<-X[,id.pseudo,,drop = FALSE]
+                }
+                W.pseudo <- NULL
+                if (!is.null(W)) {
+                    W.pseudo <- W[,id.pseudo]
+                }
+                ## output
+        ##
+                synth.out <- try(synth.em(Y = Y.pseudo, X = X.pseudo, D = D.pseudo,
+                                        I = I.id.pseudo, W = W.pseudo, 
+                                        force = force, r = out$r.cv,
+                                        tol = tol, AR1 = AR1, beta0 = beta.it,
+                                        norm.para = norm.para, boot = 1), silent = FALSE)
+                
+                if ('try-error' %in% class(synth.out)) {
+                    return(matrix(NA, TT, Ntr))
+                } else {
 
+                    if ("eff" %in% names(synth.out)) {
+                        if (is.null(norm.para)) {
+                            output <- synth.out$eff
+                        } else {
+                            output <- synth.out$eff/norm.para[1]
+                        }
+                                   
+                        return(as.matrix(output)) ## TT * Ntr
+                    } else {
+                        return(matrix(NA, TT, Ntr))
+                    }
+                }
+                      
+            }
 
+            cat("\rSimulating errors ...")
+            if (parallel == TRUE) {
+                error.tr <- foreach(j = 1:nboots,
+                                    .combine = function(...) abind(...,along=3),
+                                    .multicombine = TRUE,
+                                    .export = c("synth.em"),
+                                    .packages = c("gsynth"),
+                                    .inorder = FALSE)  %dopar% {
+                                        return(draw.error())
+                                    } 
+            } else {
+                error.tr <- array(NA, dim = c(TT, Ntr, nboots))
+                for (j in 1:nboots) {
+                    error.tr[,,j] <- draw.error()
+                    if (j %% 100 == 0) {
+                        cat(".")
+                    }
+                }
+            }            
+            
+            if (0%in%I) {
+                ## calculate vcov of ep_tr
+                na.sum <- sapply(1:nboots, function(vec){sum(is.na(c(error.tr[,,vec])))})
+                na.rm <- na.sum == TT * Ntr
+                na.rm.count <- sum(na.rm)
+                rm.pos <- which(na.rm == TRUE)
+
+                if (na.rm.count > 0) {
+                    if (na.rm.count == nboots) {
+                        stop("fail to simulate errors.\n")
+                    }
+                    error.tr <- error.tr[,,-rm.pos, drop = FALSE]
+                }
+
+                error.tr.adj <- array(NA, dim = c(TT, nboots - na.rm.count, Ntr))
+                for(i in 1:Ntr){
+                    error.tr.adj[,,i] <- error.tr[,i,]
+                }
+                vcov_tr <- array(NA, dim = c(TT, TT, Ntr))
+                for(i in 1:Ntr){
+                    vcov_tr[,,i] <- res.vcov(res = error.tr.adj[,,i],
+                                             cov.ar = cov.ar)
+                    vcov_tr[,,i][is.na(vcov_tr[,,i]) | is.nan(vcov_tr[,,i])] <- 0
+                }
+                
+                ## calculate vcov of e_co
+                vcov_co <- res.vcov(res = error.co, cov.ar = cov.ar)
+                vcov_co[is.na(vcov_co) | is.nan(vcov_co)] <- 0
+            }
+
+            # print(dim(error.tr))
+
+            # print("simulated errors")
+
+            one.boot <- function() {
+                ## boostrap ID
+                repeat {
+                    fake.co <- sample(id.co,Nco, replace=TRUE)
+                    if (sum(apply(as.matrix(I[,fake.co]), 1, sum) >= 1) == TT) {
+                        break
+                    }
+                }
+                id.boot <- c(id.tr, fake.co)
+                
+                ## get the error for the treated and control
+                error.tr.boot <- matrix(NA, TT, Ntr)
+                if (0 %in% I) {
+                    
+                    for (w in 1:Ntr) {
+                        error.tr.boot[,w] <- t(rmvnorm(n = 1, rep(0, TT), vcov_tr[,,w], method = "svd"))
+                    }
+                    
+                    error.tr.boot[which(I.tr == 0)] <- 0
+                    
+                    error.co.boot <- 
+                        t(rmvnorm(n = Nco, rep(0, TT), vcov_co, method = "svd"))
+
+                    error.co.boot[which(as.matrix(I[,fake.co]) == 0)] <- 0
+                    
+                } else {
+                    for (w in 1:Ntr) {
+                        error.tr.boot[,w] <- error.tr[,w,sample(1:nboots,1,replace = TRUE)]
+                    }
+                    error.co.boot <- error.co[, sample(1:Nco, Nco, replace = TRUE)] 
+                    
+                }
+
+                Y.boot <- Y.fixed[,id.boot]
+                Y.boot[,1:Ntr] <- as.matrix(Y.boot[,1:Ntr] + error.tr.boot)
+                ## new treated: conterfactual+effect+ (same) new error
+                Y.boot[,(Ntr+1):length(id.boot)]<-
+                Y.boot[,(Ntr+1):length(id.boot)] + error.co.boot
+                
+                X.boot <- NULL
+                if (p > 0) {
+                    X.boot <- X[,id.boot,,drop = FALSE] 
+                }
+                D.boot <- D[,id.boot] 
+                I.boot <- I[,id.boot]
+                W.boot <- NULL
+                if (!is.null(W)) {
+                    W.boot <- W[,id.boot]
+                }
+
+                # print("Y.boot")
+                # print(head(Y.boot))
+                # print("X.boot")
+                # print(head(X.boot))
+                # print("D.boot")
+                # print(head(D.boot))
+                # print("W.boot")
+                # print(head(W.boot))
+                # print("force")
+                # print(force)
+                # print("r")
+                # print(out$r.cv)
+                # print("tol")
+                # print(tol)
+                # print("AR1")
+                # print(AR1)
+                # print("beta0")
+                # print(beta.it)
+                # print("norm.para")
+                # print(norm.para)
+                
+                ## re-estimate the model 
+                boot <- try(synth.em(Y.boot, X.boot, D.boot, I = I.boot, 
+                                       W = W.boot, force = force, r = out$r.cv,
+                                       tol = tol, AR1 = AR1,
+                                       beta0 = beta.it, norm.para = norm.para, boot = 1), silent = F)
 
                 if ('try-error' %in% class(boot)) {
                     boot0 <- list(eff = NA,
@@ -2747,17 +2975,90 @@ synth.boot<-function(Y,
                         return(b.out)
                     } else {
                         boot0 <- list(eff = NA,
-                                      att.avg = NA, 
-                                      beta = NA,
-                                      att = NA,
-                                      D.tr = NA,
-                                      I.tr = NA)
+                                  att.avg = NA, 
+                                  beta = NA,
+                                  att = NA,
+                                  D.tr = NA,
+                                  I.tr = NA)
                         return(boot0)
                     }
                 }
-            }
+            }         
+            ## y fixed
+            # if (is.null(norm.para)) {
+            #     error.co <- out$res.co ## contains NA unbalanced data 
+            #     Y.fixed <- Y
+            #     Y.fixed[,id.tr] <- as.matrix(out$Y.ct)
+            #     Y.fixed[,id.co] <- Y.fixed[,id.co]-error.co
+            # } else {
+            #     error.co <- out$res.co/norm.para[1]
+            #     Y.fixed <- Y
+            #     Y.fixed[,id.tr] <- as.matrix(out$Y.ct/norm.para[1])
+            #     Y.fixed[,id.co] <- Y.fixed[,id.co]-error.co
+            # }
+            #
+            # Y.fixed[which(I==0)] <- 0
+            #
+            # if (0%in%I) {
+            #     vcov_co <- res.vcov(res = error.co, cov.ar = cov.ar)
+            #     vcov_co[is.na(vcov_co)|is.nan(vcov_co)] <- 0
+            # }
+            #
+            # one.boot <- function() {
+            #
+            #     ## sample errors
+            #     error.id <- sample(1:Nco, N, replace = TRUE)
+            #
+            #     ## produce the new outcome data
+            #     if (0%in%I) {
+            #         error.boot <- 
+            #             t(rmvnorm(n=N,rep(0,TT),vcov_co,method="svd"))
+            #         Y.boot <- Y.fixed + error.boot   
+            #     } else {
+            #         Y.boot<-Y.fixed + error.co[,error.id]
+            #     }
+            #
+            #     ## re-estimate the model
+            #     boot <- try(synth.em(Y.boot, X, D, I=I, W=W, force=force, r=out$r.cv,
+            #                    tol=tol, AR1 = AR1, beta0 = beta.it, norm.para = norm.para, boot = 1), silent = TRUE)
+            #
+            #
+            #
+            #     if ('try-error' %in% class(boot)) {
+            #         boot0 <- list(eff = NA,
+            #                       att.avg = NA, 
+            #                       beta = NA,
+            #                       att = NA,
+            #                       D.tr = NA,
+            #                       I.tr = NA)
+            #         return(boot0)
+            #     } else {
+            #         if ("eff" %in% names(boot)) {
+            #
+            #             b.out <- list(eff = boot$eff + out$eff,
+            #             att = boot$att + out$att,
+            #             att.avg = boot$att.avg + out$att.avg,
+            #             D.tr = boot$D.tr,
+            #             I.tr = boot$I.tr)
+            #             if (p>0) {
+            #                 b.out <- c(b.out, list(beta = boot$beta))
+            #             }
+            #             return(b.out)
+            #         } else {
+            #             boot0 <- list(eff = NA,
+            #                           att.avg = NA, 
+            #                           beta = NA,
+            #                           att = NA,
+            #                           D.tr = NA,
+            #                           I.tr = NA)
+            #             return(boot0)
+            #         }
+            #     }
+            # }
              
         } # the end of the EM case
+
+        # print(one.boot())
 
         ## computing
         cat("\rBootstrapping ...\n")

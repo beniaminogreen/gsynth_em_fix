@@ -1,4 +1,4 @@
-Package: gsynth
+Package: gsynthEMfix
 Type: Package
 Title: Generalized Synthetic Control Method
 Version: 1.2.1
@@ -17,4 +17,4 @@ Imports: Rcpp (>= 0.12.3), ggplot2 (>= 2.1.0), GGally (>= 1.0.1), future (>= 1.2
 SystemRequirements: A C++11 compiler.
 Depends: R (>= 2.10)
 LinkingTo: Rcpp, RcppArmadillo
-RoxygenNote: 6.0.1
+RoxygenNote: 7.3.3

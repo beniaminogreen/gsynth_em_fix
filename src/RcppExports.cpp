@@ -6,9 +6,14 @@
 
 using namespace Rcpp;
 
+#ifdef RCPP_USE_GLOBAL_ROSTREAM
+Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
+Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
+#endif
+
 // data_ub_adj
 arma::mat data_ub_adj(arma::mat I_data, arma::mat data);
-RcppExport SEXP _gsynth_data_ub_adj(SEXP I_dataSEXP, SEXP dataSEXP) {
+RcppExport SEXP _gsynthEMfix_data_ub_adj(SEXP I_dataSEXP, SEXP dataSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -20,7 +25,7 @@ END_RCPP
 }
 // XXinv
 arma::mat XXinv(arma::cube X);
-RcppExport SEXP _gsynth_XXinv(SEXP XSEXP) {
+RcppExport SEXP _gsynthEMfix_XXinv(SEXP XSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -31,7 +36,7 @@ END_RCPP
 }
 // Y_demean
 List Y_demean(arma::mat Y, int force);
-RcppExport SEXP _gsynth_Y_demean(SEXP YSEXP, SEXP forceSEXP) {
+RcppExport SEXP _gsynthEMfix_Y_demean(SEXP YSEXP, SEXP forceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -43,7 +48,7 @@ END_RCPP
 }
 // fe_add
 List fe_add(arma::mat alpha_Y, arma::mat xi_Y, double mu_Y, int T, int N, int force);
-RcppExport SEXP _gsynth_fe_add(SEXP alpha_YSEXP, SEXP xi_YSEXP, SEXP mu_YSEXP, SEXP TSEXP, SEXP NSEXP, SEXP forceSEXP) {
+RcppExport SEXP _gsynthEMfix_fe_add(SEXP alpha_YSEXP, SEXP xi_YSEXP, SEXP mu_YSEXP, SEXP TSEXP, SEXP NSEXP, SEXP forceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -59,7 +64,7 @@ END_RCPP
 }
 // panel_est
 arma::mat panel_est(arma::cube X, arma::mat Y, arma::mat MF);
-RcppExport SEXP _gsynth_panel_est(SEXP XSEXP, SEXP YSEXP, SEXP MFSEXP) {
+RcppExport SEXP _gsynthEMfix_panel_est(SEXP XSEXP, SEXP YSEXP, SEXP MFSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -72,7 +77,7 @@ END_RCPP
 }
 // panel_beta
 arma::mat panel_beta(arma::cube X, arma::mat xxinv, arma::mat Y, arma::mat FE);
-RcppExport SEXP _gsynth_panel_beta(SEXP XSEXP, SEXP xxinvSEXP, SEXP YSEXP, SEXP FESEXP) {
+RcppExport SEXP _gsynthEMfix_panel_beta(SEXP XSEXP, SEXP xxinvSEXP, SEXP YSEXP, SEXP FESEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -86,7 +91,7 @@ END_RCPP
 }
 // panel_factor
 List panel_factor(arma::mat E, int r);
-RcppExport SEXP _gsynth_panel_factor(SEXP ESEXP, SEXP rSEXP) {
+RcppExport SEXP _gsynthEMfix_panel_factor(SEXP ESEXP, SEXP rSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -98,7 +103,7 @@ END_RCPP
 }
 // panel_FE
 arma::mat panel_FE(arma::mat E, double lambda);
-RcppExport SEXP _gsynth_panel_FE(SEXP ESEXP, SEXP lambdaSEXP) {
+RcppExport SEXP _gsynthEMfix_panel_FE(SEXP ESEXP, SEXP lambdaSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -110,7 +115,7 @@ END_RCPP
 }
 // ife
 List ife(arma::mat E, int force, int mc, int r, double lambda);
-RcppExport SEXP _gsynth_ife(SEXP ESEXP, SEXP forceSEXP, SEXP mcSEXP, SEXP rSEXP, SEXP lambdaSEXP) {
+RcppExport SEXP _gsynthEMfix_ife(SEXP ESEXP, SEXP forceSEXP, SEXP mcSEXP, SEXP rSEXP, SEXP lambdaSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -125,7 +130,7 @@ END_RCPP
 }
 // fe_ad_iter
 List fe_ad_iter(arma::mat Y, arma::mat Y0, arma::mat I, int force, double tolerate);
-RcppExport SEXP _gsynth_fe_ad_iter(SEXP YSEXP, SEXP Y0SEXP, SEXP ISEXP, SEXP forceSEXP, SEXP tolerateSEXP) {
+RcppExport SEXP _gsynthEMfix_fe_ad_iter(SEXP YSEXP, SEXP Y0SEXP, SEXP ISEXP, SEXP forceSEXP, SEXP tolerateSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -140,7 +145,7 @@ END_RCPP
 }
 // fe_ad_covar_iter
 List fe_ad_covar_iter(arma::cube XX, arma::mat xxinv, arma::mat Y, arma::mat Y0, arma::mat I, arma::mat beta0, int force, double tolerate);
-RcppExport SEXP _gsynth_fe_ad_covar_iter(SEXP XXSEXP, SEXP xxinvSEXP, SEXP YSEXP, SEXP Y0SEXP, SEXP ISEXP, SEXP beta0SEXP, SEXP forceSEXP, SEXP tolerateSEXP) {
+RcppExport SEXP _gsynthEMfix_fe_ad_covar_iter(SEXP XXSEXP, SEXP xxinvSEXP, SEXP YSEXP, SEXP Y0SEXP, SEXP ISEXP, SEXP beta0SEXP, SEXP forceSEXP, SEXP tolerateSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -158,7 +163,7 @@ END_RCPP
 }
 // fe_ad_inter_iter
 List fe_ad_inter_iter(arma::mat Y, arma::mat Y0, arma::mat I, int force, int mc, int r, double lambda, double tolerate);
-RcppExport SEXP _gsynth_fe_ad_inter_iter(SEXP YSEXP, SEXP Y0SEXP, SEXP ISEXP, SEXP forceSEXP, SEXP mcSEXP, SEXP rSEXP, SEXP lambdaSEXP, SEXP tolerateSEXP) {
+RcppExport SEXP _gsynthEMfix_fe_ad_inter_iter(SEXP YSEXP, SEXP Y0SEXP, SEXP ISEXP, SEXP forceSEXP, SEXP mcSEXP, SEXP rSEXP, SEXP lambdaSEXP, SEXP tolerateSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -176,7 +181,7 @@ END_RCPP
 }
 // fe_ad_inter_covar_iter
 List fe_ad_inter_covar_iter(arma::cube XX, arma::mat xxinv, arma::mat Y, arma::mat Y0, arma::mat I, arma::mat beta0, int force, int mc, int r, double lambda, double tolerate);
-RcppExport SEXP _gsynth_fe_ad_inter_covar_iter(SEXP XXSEXP, SEXP xxinvSEXP, SEXP YSEXP, SEXP Y0SEXP, SEXP ISEXP, SEXP beta0SEXP, SEXP forceSEXP, SEXP mcSEXP, SEXP rSEXP, SEXP lambdaSEXP, SEXP tolerateSEXP) {
+RcppExport SEXP _gsynthEMfix_fe_ad_inter_covar_iter(SEXP XXSEXP, SEXP xxinvSEXP, SEXP YSEXP, SEXP Y0SEXP, SEXP ISEXP, SEXP beta0SEXP, SEXP forceSEXP, SEXP mcSEXP, SEXP rSEXP, SEXP lambdaSEXP, SEXP tolerateSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -197,7 +202,7 @@ END_RCPP
 }
 // beta_iter
 List beta_iter(arma::cube X, arma::mat xxinv, arma::mat Y, int r, double tolerate, arma::mat beta0);
-RcppExport SEXP _gsynth_beta_iter(SEXP XSEXP, SEXP xxinvSEXP, SEXP YSEXP, SEXP rSEXP, SEXP tolerateSEXP, SEXP beta0SEXP) {
+RcppExport SEXP _gsynthEMfix_beta_iter(SEXP XSEXP, SEXP xxinvSEXP, SEXP YSEXP, SEXP rSEXP, SEXP tolerateSEXP, SEXP beta0SEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -213,7 +218,7 @@ END_RCPP
 }
 // inter_fe
 List inter_fe(arma::mat Y, arma::cube X, int r, int force, arma::mat beta0, double tol);
-RcppExport SEXP _gsynth_inter_fe(SEXP YSEXP, SEXP XSEXP, SEXP rSEXP, SEXP forceSEXP, SEXP beta0SEXP, SEXP tolSEXP) {
+RcppExport SEXP _gsynthEMfix_inter_fe(SEXP YSEXP, SEXP XSEXP, SEXP rSEXP, SEXP forceSEXP, SEXP beta0SEXP, SEXP tolSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -229,7 +234,7 @@ END_RCPP
 }
 // inter_fe_ub
 List inter_fe_ub(arma::mat Y, arma::mat Y0, arma::cube X, arma::mat I, arma::mat beta0, int r, int force, double tol);
-RcppExport SEXP _gsynth_inter_fe_ub(SEXP YSEXP, SEXP Y0SEXP, SEXP XSEXP, SEXP ISEXP, SEXP beta0SEXP, SEXP rSEXP, SEXP forceSEXP, SEXP tolSEXP) {
+RcppExport SEXP _gsynthEMfix_inter_fe_ub(SEXP YSEXP, SEXP Y0SEXP, SEXP XSEXP, SEXP ISEXP, SEXP beta0SEXP, SEXP rSEXP, SEXP forceSEXP, SEXP tolSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -247,7 +252,7 @@ END_RCPP
 }
 // inter_fe_mc
 List inter_fe_mc(arma::mat Y, arma::mat Y0, arma::cube X, arma::mat I, arma::mat beta0, int r, double lambda, int force, double tol);
-RcppExport SEXP _gsynth_inter_fe_mc(SEXP YSEXP, SEXP Y0SEXP, SEXP XSEXP, SEXP ISEXP, SEXP beta0SEXP, SEXP rSEXP, SEXP lambdaSEXP, SEXP forceSEXP, SEXP tolSEXP) {
+RcppExport SEXP _gsynthEMfix_inter_fe_mc(SEXP YSEXP, SEXP Y0SEXP, SEXP XSEXP, SEXP ISEXP, SEXP beta0SEXP, SEXP rSEXP, SEXP lambdaSEXP, SEXP forceSEXP, SEXP tolSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -266,27 +271,27 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_gsynth_data_ub_adj", (DL_FUNC) &_gsynth_data_ub_adj, 2},
-    {"_gsynth_XXinv", (DL_FUNC) &_gsynth_XXinv, 1},
-    {"_gsynth_Y_demean", (DL_FUNC) &_gsynth_Y_demean, 2},
-    {"_gsynth_fe_add", (DL_FUNC) &_gsynth_fe_add, 6},
-    {"_gsynth_panel_est", (DL_FUNC) &_gsynth_panel_est, 3},
-    {"_gsynth_panel_beta", (DL_FUNC) &_gsynth_panel_beta, 4},
-    {"_gsynth_panel_factor", (DL_FUNC) &_gsynth_panel_factor, 2},
-    {"_gsynth_panel_FE", (DL_FUNC) &_gsynth_panel_FE, 2},
-    {"_gsynth_ife", (DL_FUNC) &_gsynth_ife, 5},
-    {"_gsynth_fe_ad_iter", (DL_FUNC) &_gsynth_fe_ad_iter, 5},
-    {"_gsynth_fe_ad_covar_iter", (DL_FUNC) &_gsynth_fe_ad_covar_iter, 8},
-    {"_gsynth_fe_ad_inter_iter", (DL_FUNC) &_gsynth_fe_ad_inter_iter, 8},
-    {"_gsynth_fe_ad_inter_covar_iter", (DL_FUNC) &_gsynth_fe_ad_inter_covar_iter, 11},
-    {"_gsynth_beta_iter", (DL_FUNC) &_gsynth_beta_iter, 6},
-    {"_gsynth_inter_fe", (DL_FUNC) &_gsynth_inter_fe, 6},
-    {"_gsynth_inter_fe_ub", (DL_FUNC) &_gsynth_inter_fe_ub, 8},
-    {"_gsynth_inter_fe_mc", (DL_FUNC) &_gsynth_inter_fe_mc, 9},
+    {"_gsynthEMfix_data_ub_adj", (DL_FUNC) &_gsynthEMfix_data_ub_adj, 2},
+    {"_gsynthEMfix_XXinv", (DL_FUNC) &_gsynthEMfix_XXinv, 1},
+    {"_gsynthEMfix_Y_demean", (DL_FUNC) &_gsynthEMfix_Y_demean, 2},
+    {"_gsynthEMfix_fe_add", (DL_FUNC) &_gsynthEMfix_fe_add, 6},
+    {"_gsynthEMfix_panel_est", (DL_FUNC) &_gsynthEMfix_panel_est, 3},
+    {"_gsynthEMfix_panel_beta", (DL_FUNC) &_gsynthEMfix_panel_beta, 4},
+    {"_gsynthEMfix_panel_factor", (DL_FUNC) &_gsynthEMfix_panel_factor, 2},
+    {"_gsynthEMfix_panel_FE", (DL_FUNC) &_gsynthEMfix_panel_FE, 2},
+    {"_gsynthEMfix_ife", (DL_FUNC) &_gsynthEMfix_ife, 5},
+    {"_gsynthEMfix_fe_ad_iter", (DL_FUNC) &_gsynthEMfix_fe_ad_iter, 5},
+    {"_gsynthEMfix_fe_ad_covar_iter", (DL_FUNC) &_gsynthEMfix_fe_ad_covar_iter, 8},
+    {"_gsynthEMfix_fe_ad_inter_iter", (DL_FUNC) &_gsynthEMfix_fe_ad_inter_iter, 8},
+    {"_gsynthEMfix_fe_ad_inter_covar_iter", (DL_FUNC) &_gsynthEMfix_fe_ad_inter_covar_iter, 11},
+    {"_gsynthEMfix_beta_iter", (DL_FUNC) &_gsynthEMfix_beta_iter, 6},
+    {"_gsynthEMfix_inter_fe", (DL_FUNC) &_gsynthEMfix_inter_fe, 6},
+    {"_gsynthEMfix_inter_fe_ub", (DL_FUNC) &_gsynthEMfix_inter_fe_ub, 8},
+    {"_gsynthEMfix_inter_fe_mc", (DL_FUNC) &_gsynthEMfix_inter_fe_mc, 9},
     {NULL, NULL, 0}
 };
 
-RcppExport void R_init_gsynth(DllInfo *dll) {
+RcppExport void R_init_gsynthEMfix(DllInfo *dll) {
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }
